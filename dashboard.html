@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart School ERP Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  if(localStorage.getItem("isLoggedIn") !== "true"){
+    window.location.href = "login.html";
+  }
+</script>
+
+<style>
+  /* ================= GLOBAL ================= */
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+  :root{
+    --primary:#6366f1; --secondary:#22d3ee; --dark:#020617;
+    --panel:rgba(255,255,255,0.08); --glass:rgba(255,255,255,0.12);
+    --border:rgba(255,255,255,0.18);
+    --success:#22c55e; --danger:#ef4444; --warning:#facc15;
+  }
+  body{
+    background:radial-gradient(circle at top,#1e293b,#020617 70%);
+    min-height:100vh;color:#e5e7eb;
+  }
+
+  /* ================= SIDEBAR ================= */
+  .sidebar{position:fixed;width:260px;height:100vh;background:linear-gradient(180deg,#020617,#020617);
+  backdrop-filter:blur(14px);border-right:1px solid var(--border);padding:24px;}
+  .sidebar h2{text-align:center;font-size:22px;margin-bottom:40px;background:linear-gradient(90deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;color:transparent;}
+  .sidebar a{display:flex;align-items:center;padding:14px 18px;margin-bottom:14px;border-radius:14px;cursor:pointer;
+  color:#c7d2fe;position:relative;transition:.4s;}
+  .sidebar a:hover{background:linear-gradient(135deg,var(--primary),var(--secondary));
+  color:#fff;box-shadow:0 0 25px rgba(99,102,241,.6);transform:translateX(6px);}
+
+  /* ================= MAIN ================= */
+  .main{margin-left:280px;padding:32px;animation:fade .8s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none}}
+  .header h1{font-size:30px;margin-bottom:24px;position:relative;}
+  .header h1::after{content:'';position:absolute;bottom:-6px;left:0;width:80px;height:4px;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:20px;}
+
+  /* ================= CARDS ================= */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px;}
+  .card{background:var(--panel);backdrop-filter:blur(16px);border:1px solid var(--border);
+  border-radius:24px;padding:28px;transition:.6s;position:relative;overflow:hidden;animation:cardPop .8s ease forwards;}
+  @keyframes cardPop{from{opacity:0;transform:translateY(25px) scale(.9)} to{opacity:1;transform:none}}
+  .card::before{content:'';position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,255,255,.25),transparent);
+  transform:translateX(-100%);}
+  .card:hover::before{transform:translateX(100%);transition:1.2s;}
+  .card:hover{transform:translateY(-12px) scale(1.04);box-shadow:0 30px 60px rgba(0,0,0,.6);}
+  .card h3{font-size:18px;opacity:.9;}
+  .card p{font-size:34px;font-weight:700;margin-top:8px;background:linear-gradient(90deg,var(--primary),var(--secondary));
+  -webkit-background-clip:text;color:transparent;}
+
+  .section{display:none;}
+
+  /* ================= TABLE ================= */
+  .table{margin-top:26px;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--border);border-radius:22px;padding:22px;}
+  table{width:100%;border-collapse:collapse;}
+  th{padding:14px;background:rgba(255,255,255,.08);}
+  td{padding:14px;border-bottom:1px solid rgba(255,255,255,.1);}
+  tr:hover{background:rgba(255,255,255,.05);}
+
+  /* ================= BADGES ================= */
+  .present{background:rgba(34,197,94,.25);color:#22c55e;padding:6px 14px;border-radius:20px;transition:.3s;}
+  .absent{background:rgba(239,68,68,.25);color:#ef4444;padding:6px 14px;border-radius:20px;transition:.3s;}
+  .leave{background:rgba(250,204,21,.25);color:#facc15;padding:6px 14px;border-radius:20px;transition:.3s;}
+
+  /* ================= FORM ================= */
+  input,select{background:rgba(255,255,255,.1);border:1px solid var(--border);color:#fff;padding:14px;border-radius:14px;}
+  input::placeholder{color:#94a3b8;}
+  input:focus{outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.4);}
+  button{background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;padding:12px 18px;border:none;border-radius:14px;cursor:pointer;transition:.4s;}
+  button:hover{transform:translateY(-4px);box-shadow:0 15px 40px rgba(99,102,241,.6);}
+  button.danger{background:linear-gradient(135deg,#dc2626,#ef4444);}
+
+  /* ================= MOBILE ================= */
+  @media(max-width:900px){.sidebar{position:relative;width:100%;height:auto}.main{margin-left:0}}
+  
+  /* ===== DASHBOARD HERO ===== */
+.hero{display:flex;justify-content:space-between;align-items:center;gap:30px;padding:30px;margin-bottom:35px;
+background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(34,211,238,.15));border:1px solid rgba(255,255,255,.18);
+border-radius:26px;backdrop-filter:blur(18px);animation:heroFade 1s ease;}
+@keyframes heroFade{from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:none}}
+.hero-text h2{font-size:32px;background:linear-gradient(90deg,#6366f1,#22d3ee);-webkit-background-clip:text;color:transparent;}
+.hero-text p{margin-top:10px;color:#c7d2fe;font-size:16px;}
+.carousel{width:340px;height:200px;border-radius:22px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(0,0,0,.5);}
+.carousel img{width:100%;height:100%;object-fit:cover;position:absolute;opacity:0;transform:scale(1.1);transition:opacity 1s ease, transform 1s ease;}
+.carousel img.active{opacity:1;transform:scale(1);}
+@media(max-width:900px){.hero{flex-direction:column;text-align:center}.carousel{width:100%;}}
+
+.dash-top{display:flex;justify-content:space-between;align-items:center;padding:24px 28px;margin-bottom:30px;border-radius:24px;
+background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(34,211,238,.15));backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);animation:fadeDown .8s ease;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:none}}
+.dash-top h2{font-size:26px;background:linear-gradient(90deg,#6366f1,#22d3ee);-webkit-background-clip:text;color:transparent;}
+.subtext{color:#c7d2fe;font-size:14px;margin-top:6px;}
+.clock-box{text-align:right;padding:14px 18px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);}
+.clock-box span{display:block;font-size:13px;color:#c7d2fe;}
+.clock-box strong{font-size:20px;letter-spacing:1px;}
+.bg-glow{position:fixed;width:400px;height:400px;background:radial-gradient(circle,#6366f1,transparent 70%);
+filter:blur(120px);top:10%;right:10%;z-index:-1;}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(-20px)}
+  to{opacity:1;transform:none}
+}
+.logout-btn{
+  margin-top:auto;
+  color:#fecaca;
+  font-weight:600;
+}
+.logout-btn:hover{
+  background:rgba(239,68,68,0.2);
+  color:#fff;
+}
+.portal-bg {
+  position:fixed;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  z-index:-1;
+  background:#020617;
+}
+
+
+</style>
+
+</head>
+<body>
+  <canvas class="portal-bg"></canvas>
+
+  <!-- TEACHERS POPUP -->
+<div id="teachersPopup" style="
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:rgba(0,0,0,0.65);
+z-index:1000;
+justify-content:center;
+align-items:center;
+">
+  <div style="
+    background:#020617;
+    padding:30px;
+    border-radius:20px;
+    width:90%;
+    max-width:600px;
+    animation:fadeIn .3s ease;
+    position:relative;
+  ">
+    <h2 style="margin-bottom:20px">All Teachers</h2>
+
+    <div class="table" style="max-height:400px;overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Subject</th>
+          </tr>
+        </thead>
+        <tbody id="teachersPopupTable"></tbody>
+      </table>
+    </div>
+
+    <button class="danger" onclick="closeTeachersPopup()"
+      style="position:absolute;top:15px;right:15px">
+      Close
+    </button>
+  </div>
+</div>
+
+<div class="bg-glow"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+<h2>Smart School ERP</h2>
+<a onclick="show('dashboard')">Dashboard</a>
+<a onclick="show('students')">Students</a>
+<a onclick="show('teachers')">Teachers</a>
+<a onclick="show('fees')">Fees</a>
+<a onclick="show('attendance')">Attendance</a>
+<a onclick="show('reports')">Reports</a>
+<!-- LOGOUT BUTTON -->
+<a class="logout-btn" onclick="logout()">Logout</a>
+
+</div>
+
+
+
+<!-- MAIN AREA -->
+<div class="main">
+<div class="header"><h1 id="title">Dashboard</h1></div>
+<!-- DASHBOARD DETAIL MODAL -->
+
+<div id="dashboardModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:999;justify-content:center;align-items:center;">
+  <div style="background:var(--dark);padding:30px;border-radius:20px;width:90%;max-width:600px;position:relative;animation:fadeIn 0.3s ease;">
+    <h2 style="margin-bottom:20px;color:#fff" id="dashboardModalTitle">Details</h2>
+    <div class="table" style="max-height:400px;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr><th>Name</th><th>Status</th></tr>
+        </thead>
+        <tbody id="dashboardModalTable"></tbody>
+      </table>
+    </div>
+    <button onclick="closeDashboardModal()" style="position:absolute;top:15px;right:15px;background:var(--danger);padding:6px 12px;border-radius:12px;">Close</button>
+  </div>
+</div>
+
+<!-- DASHBOARD HERO -->
+<div class="hero">
+  <div class="hero-text">
+    <h2>Welcome to Smart School ERP</h2>
+    <p>Manage students, teachers, attendance & fees smartly</p>
+  </div>
+
+  <div class="carousel">
+    <img src="https://images.unsplash.com/photo-1588072432836-e10032774350" class="slide active">
+    <img src="https://plus.unsplash.com/premium_photo-1682125773446-259ce64f9dd7?q=80&w=871&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="slide">
+    <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b" class="slide">
+  </div>
+</div>
+
+<!-- DASHBOARD TOP BAR -->
+<div class="dash-top">
+  <div>
+    <h2 id="greeting">Welcome 👋</h2>
+    <p class="subtext">Manage your school smarter, not harder</p>
+  </div>
+
+  <div class="clock-box">
+    <span id="date"></span>
+    <strong id="time"></strong>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section" style="display:block">
+
+<div class="cards">
+  <div class="card"><h3>Total Students</h3><p id="ts">0</p></div>
+  <div class="card" onclick="openTeachersPopup()">
+    <h3>Total Teachers</h3>
+    <p id="tt">0</p>
+  </div>
+  
+  <div class="card"><h3>Total Fees</h3><p id="tf">0</p></div>
+  <div class="card"><h3>Present Today</h3><p id="pa">0</p></div>
+  <div class="card"><h3>Students Per Class</h3><p id="perClassCount">0</p></div> <!-- NEW CARD -->
+</div>
+</div>
+
+<!-- STUDENTS -->
+<div id="students" class="section">
+<h2>Student Management</h2>
+<form onsubmit="addStudent(event)">
+<input id="sname" placeholder="Student Name" required>
+<input id="sclass" placeholder="Class" required>
+<input id="sfees" type="number" placeholder="Monthly Fees" required>
+<button>Add Student</button>
+</form>
+<div class="table">
+<table>
+<thead><tr><th>Name</th><th>Class</th><th>Fees</th><th>Action</th></tr></thead>
+<tbody id="sTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- TEACHERS -->
+<div id="teachers" class="section">
+<h2>Teacher Management</h2>
+<form onsubmit="addTeacher(event)">
+<input id="tname" placeholder="Teacher Name" required>
+<input id="tsub" placeholder="Subject" required>
+<button>Add Teacher</button>
+</form>
+<div class="table">
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Subject</th>
+      <th>Action</th>
+    </tr>
+    </thead>
+    
+<tbody id="tTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- FEES -->
+<div id="fees" class="section">
+<h2>Fees Management</h2>
+<div class="table">
+<table>
+<thead><tr><th>Student</th><th>Fees</th></tr></thead>
+<tbody id="fTable"></tbody>
+</table>
+</div>
+</div>
+
+<!-- ATTENDANCE -->
+<div id="attendance" class="section">
+<h2>Attendance Management</h2>
+<p>Mark student attendance (Present / Absent / Leave)</p>
+<div class="table">
+<table>
+<thead><tr><th>Date</th><th>Student</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="aTable"></tbody>
+</table>
+</div>
+
+<div style="margin-top:20px;">
+<h3>Summary:</h3>
+<p>Present: <span id="presentCount">0</span></p>
+<p>Absent: <span id="absentCount">0</span></p>
+<p>Leave: <span id="leaveCount">0</span></p>
+</div>
+</div>
+
+<!-- REPORTS -->
+<div id="reports" class="section">
+<h2>Reports</h2>
+<div class="cards">
+<div class="card"><h3>Monthly Fees Report</h3><p>Auto Generated</p></div>
+<div class="card"><h3>Attendance Report</h3><p>Summary View</p></div>
+</div>
+</div>
+<script>
+  if(localStorage.getItem("isLoggedIn") !== "true"){
+    window.location.href = "login.html";
+  }
+</script>
+<script>
+  if(localStorage.getItem("isLoggedIn") !== "true"){
+    window.location.href = "login.html";
+  }
+  </script>
+  
+<script>
+// ---------- NAVIGATION ----------
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+  document.getElementById(id).style.display='block';
+  document.getElementById('title').innerText = id.charAt(0).toUpperCase() + id.slice(1);
+}
+
+// ---------- DATA ----------
+let students = JSON.parse(localStorage.getItem('students')) || [];
+let teachers = JSON.parse(localStorage.getItem('teachers')) || [];
+let attendance = JSON.parse(localStorage.getItem('attendance')) || [];
+
+// ---------- ADD STUDENT ----------
+function addStudent(e){
+  e.preventDefault();
+  students.push({name:sname.value,class:sclass.value,fees:+sfees.value});
+  localStorage.setItem('students',JSON.stringify(students));
+  e.target.reset();
+  render();
+}
+
+// ---------- ADD TEACHER ----------
+function addTeacher(e){
+  e.preventDefault();
+  teachers.push({name:tname.value,sub:tsub.value});
+  localStorage.setItem('teachers',JSON.stringify(teachers));
+  e.target.reset();
+  render();
+}
+
+// ---------- ATTENDANCE ----------
+function markAttendance(i,status){
+  const student = students[i];
+  const today = new Date().toLocaleDateString();
+  const timeStr = new Date().toLocaleTimeString();
+  const alreadyMarked = attendance.some(a=>a.name===student.name && a.date===today);
+  if(!alreadyMarked){
+    attendance.push({name:student.name,status,date:today,time:timeStr});
+    localStorage.setItem('attendance',JSON.stringify(attendance));
+    renderAttendance();
+  }
+}
+
+function deleteAttendance(index){
+  attendance.splice(index,1);
+  localStorage.setItem('attendance',JSON.stringify(attendance));
+  renderAttendance();
+}
+
+
+// ---------- RENDER ATTENDANCE WITH HISTORY ----------
+function renderAttendance(){
+  aTable.innerHTML='';
+  let present=0, absent=0, leave=0;
+  const today = new Date().toLocaleDateString();
+
+  students.forEach((student,i)=>{
+    const recordToday = attendance.find(a=>a.name===student.name && a.date===today);
+    let statusToday = recordToday ? recordToday.status : '--';
+
+    let buttons = '';
+    if(recordToday){
+      buttons = `<button disabled>Present</button>
+                 <button disabled class='danger'>Absent</button>
+                 <button disabled>Leave</button>
+                 <button onclick="deleteAttendance(${attendance.indexOf(recordToday)})" class='danger'>Delete</button>`;
+    } else {
+      buttons = `<button onclick="markAttendance(${i},'Present')">Present</button>
+                 <button onclick="markAttendance(${i},'Absent')" class='danger'>Absent</button>
+                 <button onclick="markAttendance(${i},'Leave')">Leave</button>`;
+    }
+
+    // Show today's record
+    aTable.innerHTML += `<tr>
+      <td>${today}</td>
+      <td>${student.name}</td>
+      <td class="${statusToday.toLowerCase()}">${statusToday}</td>
+      <td>${buttons}</td>
+    </tr>`;
+
+    // COUNT cumulative attendance for summary
+    const studentRecords = attendance.filter(a=>a.name===student.name);
+    present += studentRecords.filter(a=>a.status=='Present').length;
+    absent  += studentRecords.filter(a=>a.status=='Absent').length;
+    leave   += studentRecords.filter(a=>a.status=='Leave').length;
+  });
+
+  document.getElementById('presentCount').innerText = present;
+  document.getElementById('absentCount').innerText  = absent;
+  document.getElementById('leaveCount').innerText   = leave;
+}
+
+// ---------- AUTO MARK ABSENT ----------
+function autoMarkAbsent(){
+  const now = new Date();
+  const today = now.toLocaleDateString();
+  if(now.getHours()>=9){
+    students.forEach(student=>{
+      const alreadyMarked = attendance.some(a=>a.name===student.name && a.date===today);
+      if(!alreadyMarked){
+        attendance.push({name:student.name,status:'Absent',date:today,time:now.toLocaleTimeString()});
+      }
+    });
+    localStorage.setItem('attendance',JSON.stringify(attendance));
+    renderAttendance();
+  }
+}
+setInterval(autoMarkAbsent,60000);
+
+// ---------- INITIAL LOAD ----------
+render();
+
+// ---------- CLOCK & GREETING ----------
+function updateClock(){
+  const now = new Date();
+  const hours = now.getHours();
+  let greet = "Welcome";
+  if(hours < 12) greet = "Good Morning ☀️";
+  else if(hours < 18) greet = "Good Afternoon 🌤️";
+  else greet = "Good Evening 🌙";
+  document.getElementById("greeting").innerText = greet;
+
+  document.getElementById("date").innerText = now.toLocaleDateString('en-US',{weekday:'long', day:'numeric', month:'short', year:'numeric'});
+  document.getElementById("time").innerText = now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// ---------- SLIDES ----------
+let slides = document.querySelectorAll('.slide'); let index = 0;
+setInterval(()=>{
+  slides[index].classList.remove('active');
+  index = (index + 1) % slides.length;
+  slides[index].classList.add('active');
+},3000);
+function renderAttendance(){
+  aTable.innerHTML='';
+  let present=0, absent=0, leave=0;
+  const today = new Date().toLocaleDateString();
+
+  students.forEach((student,i)=>{
+    const recordToday = attendance.find(a=>a.name===student.name && a.date===today);
+    let statusToday = recordToday ? recordToday.status : '--';
+
+    let buttons = '';
+    if(recordToday){
+      buttons = `<button disabled>Present</button>
+                 <button disabled class='danger'>Absent</button>
+                 <button disabled>Leave</button>
+                 <button onclick="showHistory('${student.name}')" style="margin-left:5px">View History</button>`;
+    } else {
+      buttons = `<button onclick="markAttendance(${i},'Present')">Present</button>
+                 <button onclick="markAttendance(${i},'Absent')" class='danger'>Absent</button>
+                 <button onclick="markAttendance(${i},'Leave')">Leave</button>
+                 <button onclick="showHistory('${student.name}')" style="margin-left:5px">View History</button>`;
+    }
+
+    aTable.innerHTML += `<tr>
+      <td>${today}</td>
+      <td>${student.name}</td>
+      <td class="${statusToday.toLowerCase()}">${statusToday}</td>
+      <td>${buttons}</td>
+    </tr>`;
+
+    const studentRecords = attendance.filter(a=>a.name===student.name);
+    present += studentRecords.filter(a=>a.status=='Present').length;
+    absent  += studentRecords.filter(a=>a.status=='Absent').length;
+    leave   += studentRecords.filter(a=>a.status=='Leave').length;
+  });
+
+  document.getElementById('presentCount').innerText = present;
+  document.getElementById('absentCount').innerText  = absent;
+  document.getElementById('leaveCount').innerText   = leave;
+}
+
+function showHistory(studentName){
+  const modal = document.getElementById('historyModal');
+  const tbody = document.getElementById('historyTable');
+  document.getElementById('modalTitle').innerText = `${studentName} - Attendance History`;
+
+  tbody.innerHTML = ''; 
+
+  const records = attendance.filter(a=>a.name===studentName)
+                            .sort((a,b)=> new Date(a.date) - new Date(b.date));
+
+  if(records.length === 0){
+    tbody.innerHTML = `<tr><td colspan="2" style="color:#fff;text-align:center;">No records found</td></tr>`;
+  } else {
+    records.forEach(r=>{
+      tbody.innerHTML += `<tr>
+        <td>${r.date}</td>
+        <td class="${r.status.toLowerCase()}">${r.status}</td>
+      </tr>`;
+    });
+  }
+
+  modal.style.display = 'flex';
+}
+
+function closeHistory(){
+  document.getElementById('historyModal').style.display = 'none';
+}
+
+
+// Make dashboard cards clickable
+document.querySelectorAll('.card').forEach(card => {
+  card.style.cursor = 'pointer';
+  card.addEventListener('click', () => showDashboardDetails(card));
+});
+
+function showDashboardDetails(card){
+  const modal = document.getElementById('dashboardModal');
+  const tbody = document.getElementById('dashboardModalTable');
+  const title = document.getElementById('dashboardModalTitle');
+  tbody.innerHTML = '';
+
+  if(card.querySelector('h3').innerText === 'Total Students'){
+    title.innerText = 'Total Students Detail';
+    students.forEach(s=>{
+      const records = attendance.filter(a=>a.name===s.name);
+      const lastRecord = records[records.length-1];
+      const status = lastRecord ? lastRecord.status : 'No Record';
+      tbody.innerHTML += `<tr><td>${s.name}</td><td class="${status.toLowerCase()}">${status}</td></tr>`;
+    });
+  }
+  else if(card.querySelector('h3').innerText === 'Present Today'){
+    title.innerText = 'Students Present Today';
+    const today = new Date().toLocaleDateString();
+    students.forEach(s=>{
+      const recordToday = attendance.find(a=>a.name===s.name && a.date===today);
+      const status = recordToday ? recordToday.status : 'Absent';
+      if(status === 'Present') tbody.innerHTML += `<tr><td>${s.name}</td><td class="present">${status}</td></tr>`;
+    });
+  }
+  else if(card.querySelector('h3').innerText === 'Total Teachers'){
+    title.innerText = 'Total Teachers';
+    teachers.forEach(t=>{
+      tbody.innerHTML += `<tr><td>${t.name}</td><td>${t.sub}</td></tr>`;
+    });
+  }
+  else if(card.querySelector('h3').innerText === 'Total Fees'){
+    title.innerText = 'Fees Summary';
+    students.forEach(s=>{
+      tbody.innerHTML += `<tr><td>${s.name}</td><td>${s.fees}</td></tr>`;
+    });
+  }
+
+  modal.style.display = 'flex';
+}
+
+function closeDashboardModal(){
+  document.getElementById('dashboardModal').style.display = 'none';
+}
+function render() {
+  sTable.innerHTML = '';
+  fTable.innerHTML = '';
+  tTable.innerHTML = '';
+
+  students.forEach((s, i) => {
+    sTable.innerHTML += `<tr>
+      <td>${s.name}</td><td>${s.class}</td><td>${s.fees}</td>
+      <td><button class='danger' onclick='students.splice(${i},1);render()'>Delete</button></td>
+    </tr>`;
+    fTable.innerHTML += `<tr><td>${s.name}</td><td>${s.fees}</td></tr>`;
+  });
+  teachers.forEach((t, i) => {
+    tTable.innerHTML += `<tr>
+        <td>${t.name}</td>
+        <td>${t.sub}</td>
+        <td><button class='danger' onclick='deleteTeacher(${i})'>Delete</button></td>
+    </tr>`;
+});
+// ---------- DELETE TEACHER ----------
+// ---------- DELETE TEACHER ----------
+function deleteTeacher(index){
+    teachers.splice(index, 1); // remove teacher from array
+    localStorage.setItem('teachers', JSON.stringify(teachers)); // save updated list
+    render(); // re-render table
+}
+
+// ---------- DELETE FUNCTIONS ----------
+function deleteTeacher(index){
+    teachers.splice(index, 1); // remove teacher
+    localStorage.setItem('teachers', JSON.stringify(teachers)); // save
+    render(); // re-render table
+}
+teachers.forEach((t, i) => {
+    tTable.innerHTML += `<tr>
+        <td>${t.name}</td>
+        <td>${t.sub}</td>
+        <td><button class='danger' onclick='deleteTeacher(${i})'>Delete</button></td>
+    </tr>`;
+});
+
+
+function render(){
+    // Clear tables
+    sTable.innerHTML = '';
+    fTable.innerHTML = '';
+    tTable.innerHTML = '';
+
+    // Students Table
+    students.forEach((s, i) => {
+        sTable.innerHTML += `<tr>
+            <td>${s.name}</td>
+            <td>${s.class}</td>
+            <td>${s.fees}</td>
+            <td><button class='danger' onclick='deleteStudent(${i})'>Delete</button></td>
+        </tr>`;
+        fTable.innerHTML += `<tr><td>${s.name}</td><td>${s.fees}</td></tr>`;
+    });
+
+    // Teachers Table
+    teachers.forEach((t, i) => {
+        tTable.innerHTML += `<tr>
+            <td>${t.name}</td>
+            <td>${t.sub}</td>
+            <td><button class='danger' onclick='deleteTeacher(${i})'>Delete</button></td>
+        </tr>`;
+    });
+
+    // Dashboard Cards
+    ts.innerText = students.length;
+    tt.innerText = teachers.length;
+    tf.innerText = students.reduce((a,b)=>a+b.fees,0);
+    pa.innerText = attendance.filter(a=>a.status=='Present' && a.date===new Date().toLocaleDateString()).length;
+
+    // Students per class
+    const classesCount = {};
+    for(let i=1;i<=10;i++) classesCount[i]=0;
+    students.forEach(s=>{
+        const cls = parseInt(s.class);
+        if(cls>=1 && cls<=10) classesCount[cls]++;
+    });
+    perClassCount.innerText = Object.values(classesCount).reduce((a,b)=>a+b,0);
+
+    renderAttendance();
+}
+
+
+
+
+
+  // Update top dashboard cards
+  ts.innerText = students.length;
+  tt.innerText = teachers.length;
+  tf.innerText = students.reduce((a, b) => a + b.fees, 0);
+  pa.innerText = attendance.filter(a => a.status == 'Present' && a.date === new Date().toLocaleDateString()).length;
+
+  // Students per class
+  const classesCount = {};
+  for (let i = 1; i <= 10; i++) classesCount[i] = 0;
+  students.forEach(s => {
+    const cls = parseInt(s.class);
+    if (cls >= 1 && cls <= 10) classesCount[cls]++;
+  });
+  perClassCount.innerText = Object.values(classesCount).reduce((a,b)=>a+b,0); // total students again
+  window.classesCount = classesCount; // store globally for modal
+
+  renderAttendance();
+}
+document.querySelectorAll('.card').forEach(card => {
+  card.style.cursor = 'pointer';
+  card.addEventListener('click', () => showDashboardDetails(card));
+});
+function logout(){
+  localStorage.removeItem("isLoggedIn");
+  window.location.href = "login.html";
+}
+
+function showDashboardDetails(card) {
+  const modal = document.getElementById('dashboardModal');
+  const tbody = document.getElementById('dashboardModalTable');
+  const title = document.getElementById('dashboardModalTitle');
+  tbody.innerHTML = '';
+
+  if (card.querySelector('h3').innerText === 'Total Students') {
+    title.innerText = 'Total Students Detail';
+    students.forEach(s => {
+      const records = attendance.filter(a => a.name === s.name);
+      const lastRecord = records[records.length-1];
+      const status = lastRecord ? lastRecord.status : 'No Record';
+      tbody.innerHTML += `<tr><td>${s.name}</td><td class="${status.toLowerCase()}">${status}</td></tr>`;
+    });
+  } 
+  else if (card.querySelector('h3').innerText === 'Students Per Class') {
+    title.innerText = 'Students Per Class Details';
+    for (let i = 1; i <= 10; i++) {
+      const clsStudents = students.filter(s => parseInt(s.class) === i);
+      if (clsStudents.length > 0) {
+        clsStudents.forEach(s => {
+          const records = attendance.filter(a => a.name === s.name);
+          const lastRecord = records[records.length-1];
+          const status = lastRecord ? lastRecord.status : 'No Record';
+          tbody.innerHTML += `<tr><td>Class ${i} - ${s.name}</td><td class="${status.toLowerCase()}">${status}</td></tr>`;
+        });
+      } else {
+        tbody.innerHTML += `<tr><td>Class ${i}</td><td>No Students</td></tr>`;
+      }
+    }
+  }
+  // existing conditions for Total Teachers, Present Today, Total Fees
+  else if (card.querySelector('h3').innerText === 'Present Today') {
+    title.innerText = 'Students Present Today';
+    const today = new Date().toLocaleDateString();
+    students.forEach(s => {
+      const recordToday = attendance.find(a => a.name === s.name && a.date === today);
+      const status = recordToday ? recordToday.status : 'Absent';
+      if (status === 'Present') tbody.innerHTML += `<tr><td>${s.name}</td><td class="present">${status}</td></tr>`;
+    });
+  } 
+  
+  else if (card.querySelector('h3').innerText === 'Total Fees') {
+    title.innerText = 'Fees Summary';
+    students.forEach(s => {
+      tbody.innerHTML += `<tr><td>${s.name}</td><td>${s.fees}</td></tr>`;
+    });
+  }
+
+  modal.style.display = 'flex';
+}
+
+function deleteTeacher(index){
+  teachers.splice(index,1);
+  localStorage.setItem('teachers', JSON.stringify(teachers));
+  render();
+}
+teachers.forEach((t,i)=>{
+  tTable.innerHTML += `
+    <tr>
+      <td>${t.name}</td>
+      <td>${t.sub}</td>
+      <td>
+        <button class="danger" onclick="deleteTeacher(${i})">
+          Delete
+        </button>
+      </td>
+    </tr>`;
+});
+
+</script>
+<!-- Attendance History Modal -->
+<div id="historyModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:999;justify-content:center;align-items:center;">
+  <div style="background:var(--dark);padding:30px;border-radius:20px;width:90%;max-width:600px;position:relative;animation:fadeIn 0.3s ease;">
+    <h2 style="margin-bottom:20px;color:#fff" id="modalTitle">Attendance History</h2>
+    <div class="table" style="max-height:400px;overflow-y:auto;">
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Status</th></tr>
+        </thead>
+        <tbody id="historyTable"></tbody>
+      </table>
+    </div>
+    <button onclick="closeHistory()" style="position:absolute;top:15px;right:15px;background:var(--danger);padding:6px 12px;border-radius:12px;">Close</button>
+  </div>
+</div>
+
+<style>
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(-20px)}
+  to{opacity:1;transform:none}
+}
+</style>
+
+<script>
+  // ---------------- PORTAL PARTICLE BACKGROUND ----------------
+  const canvas = document.querySelector('.portal-bg');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  
+  const particles = [];
+  const trails = [];
+  const particleCount = 120;
+  const mouse = {x:null, y:null, radius:150};
+  
+  window.addEventListener('mousemove', e => {
+    mouse.x = e.x;
+    mouse.y = e.y;
+    trails.push({
+      x: e.x,
+      y: e.y,
+      size: Math.random()*2+1,
+      alpha:1
+    });
+  });
+  
+  for(let i=0;i<particleCount;i++){
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height,
+      size: Math.random()*3+1,
+      speedX: (Math.random()-0.5)*0.5,
+      speedY: (Math.random()-0.5)*0.5,
+      color: `rgba(99,102,241,${Math.random()})`
+    });
+  }
+  
+  function drawLines(){
+    for(let i=0;i<particles.length;i++){
+      for(let j=i;j<particles.length;j++){
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist<120){
+          const opacity = (1 - dist/120) * 0.8;
+          ctx.beginPath();
+          ctx.strokeStyle = particles[i].color.replace(/[\d\.]+\)$/,'') + opacity + ')';
+          ctx.lineWidth = 1;
+          ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+  }
+  
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+  
+    for(let i=trails.length-1;i>=0;i--){
+      let t = trails[i];
+      ctx.beginPath();
+      ctx.arc(t.x,t.y,t.size,0,Math.PI*2);
+      ctx.fillStyle = `rgba(99,102,241,${t.alpha})`;
+      ctx.fill();
+      t.alpha -= 0.02;
+      t.size *= 0.95;
+      if(t.alpha <= 0) trails.splice(i,1);
+    }
+  
+    for(let i=0;i<particles.length;i++){
+      let p = particles[i];
+      p.x += p.speedX;
+      p.y += p.speedY;
+      if(p.x<0)p.x=canvas.width;
+      if(p.x>canvas.width)p.x=0;
+      if(p.y<0)p.y=canvas.height;
+      if(p.y>canvas.height)p.y=0;
+  
+      if(mouse.x && mouse.y){
+        let dx = p.x - mouse.x;
+        let dy = p.y - mouse.y;
+        let distance = Math.sqrt(dx*dx + dy*dy);
+        if(distance < mouse.radius){
+          let angle = Math.atan2(dy, dx);
+          let force = (mouse.radius - distance)/mouse.radius;
+          p.x += Math.cos(angle)*3*force;
+          p.y += Math.sin(angle)*3*force;
+          const blue = Math.floor(50 + 205*(distance/mouse.radius));
+          p.color = `rgba(${blue},50,255,1)`;
+        }
+      } else {
+        p.color = `rgba(99,102,241,${Math.random()})`;
+      }
+  
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size,0,Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+    }
+  
+    drawLines();
+    requestAnimationFrame(animate);
+  }
+  animate();
+  
+  window.addEventListener('resize',()=>{
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+
+  
+  </script>
+  <script>
+    function render() {
+    // Clear tables
+    sTable.innerHTML = '';
+    tTable.innerHTML = '';
+    fTable.innerHTML = '';
+
+    // Students Table
+    students.forEach((s, i) => {
+        sTable.innerHTML += `<tr>
+            <td>${s.name}</td>
+            <td>${s.class}</td>
+            <td>${s.fees}</td>
+            <td><button class='danger' onclick='deleteStudent(${i})'>Delete</button></td>
+        </tr>`;
+        fTable.innerHTML += `<tr><td>${s.name}</td><td>${s.fees}</td></tr>`;
+    });
+
+    // Teachers Table
+    teachers.forEach((t, i) => {
+        tTable.innerHTML += `<tr>
+            <td>${t.name}</td>
+            <td>${t.sub}</td>
+            <td><button class='danger' onclick='deleteTeacher(${i})'>Delete</button></td>
+        </tr>`;
+    });
+
+    // Dashboard Cards
+    ts.innerText = students.length;
+    tt.innerText = teachers.length;
+    tf.innerText = students.reduce((a,b)=>a+b.fees,0);
+    pa.innerText = attendance.filter(a=>a.status=='Present' && a.date===new Date().toLocaleDateString()).length;
+
+    // Students per class
+    const classesCount = {};
+    for(let i=1;i<=10;i++) classesCount[i]=0;
+    students.forEach(s=>{
+        const cls = parseInt(s.class);
+        if(cls>=1 && cls<=10) classesCount[cls]++;
+    });
+    perClassCount.innerText = Object.values(classesCount).reduce((a,b)=>a+b,0);
+
+    renderAttendance();
+}
+function showDashboardDetails(card){
+    const modal = document.getElementById('dashboardModal');
+    const tbody = document.getElementById('dashboardModalTable');
+    const title = document.getElementById('dashboardModalTitle');
+    tbody.innerHTML='';
+
+    const cardTitle = card.querySelector('h3').innerText;
+
+    if(cardTitle==='Total Students'){
+        title.innerText = 'Total Students Detail';
+        students.forEach(s=>{
+            const lastRecord = attendance.filter(a=>a.name===s.name).pop();
+            const status = lastRecord ? lastRecord.status : 'No Record';
+            tbody.innerHTML += `<tr><td>${s.name}</td><td class="${status?.toLowerCase() || ''}">${status}</td></tr>`;
+        });
+    } else if(cardTitle==='Present Today'){
+        title.innerText = 'Students Present Today';
+        const today = new Date().toLocaleDateString();
+        students.forEach(s=>{
+            const record = attendance.find(a=>a.name===s.name && a.date===today);
+            if(record && record.status==='Present'){
+                tbody.innerHTML += `<tr><td>${s.name}</td><td class="present">Present</td></tr>`;
+            }
+        });
+    } else if(cardTitle==='Total Teachers'){
+        title.innerText = 'Total Teachers';
+        teachers.forEach(t=>{
+            tbody.innerHTML += `<tr><td>${t.name}</td><td>${t.sub}</td></tr>`;
+        });
+    } else if(cardTitle==='Total Fees'){
+        title.innerText = 'Fees Summary';
+        students.forEach(s=>{
+            tbody.innerHTML += `<tr><td>${s.name}</td><td>${s.fees}</td></tr>`;
+        });
+    } else if(cardTitle==='Students Per Class'){
+        title.innerText = 'Students Per Class Details';
+        for(let i=1;i<=10;i++){
+            const clsStudents = students.filter(s=>parseInt(s.class)===i);
+            if(clsStudents.length>0){
+                clsStudents.forEach(s=>{
+                    const lastRecord = attendance.filter(a=>a.name===s.name).pop();
+                    const status = lastRecord ? lastRecord.status : 'No Record';
+                    tbody.innerHTML += `<tr><td>Class ${i} - ${s.name}</td><td class="${status?.toLowerCase() || ''}">${status}</td></tr>`;
+                });
+            } else {
+                tbody.innerHTML += `<tr><td>Class ${i}</td><td>No Students</td></tr>`;
+            }
+        }
+    }
+
+    modal.style.display='flex';
+}
+function deleteTeacher(index){
+    teachers.splice(index,1);
+    localStorage.setItem('teachers', JSON.stringify(teachers));
+    render();
+}
+
+function deleteStudent(index){
+    students.splice(index,1);
+    localStorage.setItem('students', JSON.stringify(students));
+    render();
+}
+render();
+
+  </script>
+</body>
+</html>
